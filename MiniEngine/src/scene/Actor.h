@@ -21,6 +21,15 @@ namespace mini
 
         ~Actor() override
         {
+            if (m_pParent) { m_pParent->m_children.erase(this); m_pParent = nullptr; }
+            for(Actor* pAct:m_children)
+            {
+                if(pAct)
+                {
+                    pAct->m_pParent = nullptr;
+                }
+            }
+            m_children.clear();
             for(ActorComponent* pcmp:m_pendingRemove)
             {
                 if(m_components.erase(pcmp)){delete pcmp;}
@@ -74,19 +83,24 @@ namespace mini
         Vec2 getWorldScale() const {return m_pRoot->getWorldScale();}
 
         void setLocalPosition(const Vec2& pos){ m_pRoot->setLocalPosition(pos);}
+        void setLocalRotation(float deg){ m_pRoot->setLocalRotation(deg);}
+        void setLocalScale(const Vec2& sca){ m_pRoot->setLocalScale(sca);}
 
-        /**修改自身局部坐标系
-         * 
-         */
-        void addLocalPosition(const Vec2& d){m_pRoot->setLocalPosition(m_pRoot->getLocalPosition()+d);}
+        void addLocalPosition(Vec2 d){m_pRoot->setLocalPosition(m_pRoot->getLocalPosition()+d);}
+        void addLocalRotation(float deg){m_pRoot->setLocalRotation(m_pRoot->getLocalRotation()+deg);}
+        void addLocalScale(Vec2 d){m_pRoot->setLocalScale(m_pRoot->getLocalScale()+d);}
 
         /**实体挂载
          * 避免坐标系计算的“蝴蝶效应”:隔离了实体内部结构的复杂性，让坐标计算变成树形递归。
          */
-        void attachTo(Actor* pAct)
+        void attachTo(Actor* pAct,bool keepRelative = true)
         {  
             if (!pAct || pAct == this) return;
-            m_pRoot->attachTo(pAct->m_pRoot);
+            if(m_pParent)
+            {
+                m_pParent->m_children.erase(this);
+            }
+            m_pRoot->attachTo(pAct->m_pRoot,keepRelative);
             pAct->m_children.insert(this);
             m_pParent = pAct;
         }

@@ -1,7 +1,7 @@
 #pragma once
 #include "../core/Math.h"
-#include "Actor.h"
 #include "ActorComponent.h"
+#include <unordered_set>
 
 namespace mini
 {
@@ -9,7 +9,7 @@ namespace mini
     {
         public:
         void setLocalPosition(const Vec2& p){m_localPos = p;}
-        void setRotation(float deg){m_localRot = deg;}
+        void setLocalRotation(float deg){m_localRot = deg;}
         void setLocalScale(const Vec2& s){m_localScale = s;}
         
 
@@ -49,7 +49,7 @@ namespace mini
         void attachTo(SceneComponent* pcmp,bool keepRelative = true)
         {
             if(pcmp == m_pParent){return;}
-            if(m_pParent){m_pParent->m_children.erase(pcmp);}
+            if(m_pParent){m_pParent->m_children.erase(this);}
             if(!keepRelative && pcmp)
             {
                 const Vec2  oldPos  = getWorldPosition();
@@ -64,9 +64,9 @@ namespace mini
 
                 m_localScale = {  oldSca.x / pcmp->getWorldScale().x,oldSca.y / pcmp->getWorldScale().y };
 
+            }
                 m_pParent = pcmp;
                 if(m_pParent) {m_pParent->m_children.insert(this);}
-            }
         }
 
         void detatch(){if(m_pParent){m_pParent->m_children.erase(this);m_pParent = nullptr;}}
@@ -78,7 +78,7 @@ namespace mini
         std::unordered_set<SceneComponent*> m_children;
 
         Vec2    m_localPos{0.f,0.f};
-        float   m_localRot = 0.f;
+        float   m_localRot = 0.f;//输入角度自动转化成弧度
         Vec2    m_localScale{1,1};//x，y轴放大系数
     };
    

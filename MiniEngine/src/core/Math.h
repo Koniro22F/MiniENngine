@@ -57,7 +57,7 @@ namespace  mini
         {
             return x*other.x+y*other.y;
         }
-        Vec2 nomalrized()const//向量归一化
+        Vec2 nomallized()const//向量归一化
         {
             float l = length();
             return l>1e-6f?Vec2{x/l,y/l}:Vec2{};

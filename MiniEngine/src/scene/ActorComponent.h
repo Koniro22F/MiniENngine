@@ -1,5 +1,5 @@
 #pragma once
-#include "core/object.h"
+#include "../core/object.h"
 
 // Object
 //  ├─ Actor                    // 场景实体：有变换、有父子层级、持有组件
