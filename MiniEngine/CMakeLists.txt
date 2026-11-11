@@ -4,6 +4,8 @@
     src/core/Math.cpp
     src/scene/ActorComponent.cpp)
 
+target_link_libraries(miniengine PRIVATE project_unicode)
+
 set(EASYX_ROOT "E:/EasyX")
 
 # 头文件：easyx.h / graphics.h

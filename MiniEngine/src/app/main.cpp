@@ -5,9 +5,11 @@
 #include "../core/Math.h"
 #include <random>
 #include <cstdio>
+#include <tchar.h>
 #include "../scene/Actor.h"
 #include "../scene/ActorComponent.h"
 #include "../scene/SceneComponent.h"
+#include "../scene/RenderComponent.h"
 
 
 using namespace mini;
@@ -57,7 +59,7 @@ int main()
     // float x = WIN_W/2;
     // float y = WIN_H/2;
     int frames = 0;
-    char buf[64]{};//帧数显示字符串缓冲区
+    TCHAR buf[64]{};//帧数显示字符串缓冲区（UNICODE 下 TCHAR = wchar_t）
 
 
     double last = Now();
@@ -138,7 +140,7 @@ int main()
             fpsTimer += dt;
             if(fpsTimer >= 0.5)
             {
-                std::snprintf(buf,sizeof buf,"FPS: %.0f   frame: %.2f ms",frames / fpsTimer,fpsTimer * 1000.0 / frames);
+                _stprintf_s(buf, 64, _T("FPS: %.0f   frame: %.2f ms"), frames / fpsTimer, fpsTimer * 1000.0 / frames);
                 fpsTimer = 0.f;
                 frames = 0;
             }

@@ -32,6 +32,11 @@ namespace  mini
         {
             return Vec2{x * s, y * s};
         }
+
+        Vec2 operator/(float s)const
+        {
+            return Vec2{x / s, y / s};
+        }
         
 
         Vec2& operator+=(const Vec2& other)
