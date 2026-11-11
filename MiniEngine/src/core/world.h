@@ -18,10 +18,7 @@ namespace mini
             toAdd_.push_back(obj);
             return obj;
         }
-        void destroy(Object* pobj)
-        {
-            if(pobj)toDelete.insert(pobj);
-        }
+        void destroy(Object* pobj);
 
         void update(float dt)
         {

@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <typeinfo>
+#include <vector>
 
 namespace mini
 {
@@ -19,6 +20,9 @@ namespace mini
         virtual void beginPlay()            {}
         virtual void update(float /*dt*/)   {}
         virtual void endPlay()              {}
+
+        virtual void collectDescendants(std::vector<Object*>& obj) const{};
+
         const std::string& getName()    const
         {
             return name;

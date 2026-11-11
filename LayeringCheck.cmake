@@ -1,0 +1,16 @@
+file(GLOB_RECURSE FILES   "${SRC_DIR}/*.h" "${SRC_DIR}/*.cpp")
+
+set(VIOLATIONS "")
+
+foreach(f ${FILES})
+    if(f MATTCHS "/game/" OR f MATTCHS "/aoo/" OR f MATTCHS "/tests/")
+        continue()
+    endif()
+    file(READ "${f}" CONTENT)
+    if(CONTENT MATCHS "#include [ \t]*[\"<]game/")
+    list(APPEND VIOLATIONS ${f})
+    endif()
+    if(VIOLATIONS)
+    message(FATAL_ERROR "分层违规\n ${VIOLATIONS}")
+    endif()
+endforeach()

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include <algorithm>
 
 namespace  mini
 {
@@ -68,7 +69,7 @@ namespace  mini
         }
         inline float clamp(float v,float lo,float hi)
         {
-            return std::max(lo,std::min(hi,v));
+            return (std::max)(lo,(std::min)(hi,v));
         }
     };
 }

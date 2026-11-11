@@ -38,6 +38,18 @@ namespace mini
             for(ActorComponent* c:m_components)delete c;
         }
 
+        void collectDescendants(std::vector<Object*>& obj) const override
+        {
+            for(Actor* pchd:m_children)
+            {
+                if(pchd)
+                {
+                    obj.push_back(pchd);
+                    pchd->collectDescendants(obj);
+                }
+            }
+        }
+
         template<typename T,typename... Args>
         T* constructComponent(Args&&... args)
         {
