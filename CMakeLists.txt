@@ -33,6 +33,12 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 #     COMMENT "检查 Engine/Game 分层"
 # )
 
+add_custom_command(TARGET minisilk POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+    "${CMAKE_SOURCE_DIR}/asset"
+    "$<TARGET_FILE_DIR:minisilk>/assert"
+    COMMENT "同步 asset/ 到输出目录"
+)
 
 
 # add_dependencies(minisilk check_layers)  

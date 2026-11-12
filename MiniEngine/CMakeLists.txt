@@ -24,3 +24,4 @@ target_link_directories(miniengine PUBLIC "${EASYX_LIB_DIR}")
 target_link_libraries(miniengine PUBLIC
     user32 gdi32 gdiplus msimg32 winmm imm32
     ole32 oleaut32 uuid shell32 advapi32 comdlg32 winspool)
+
