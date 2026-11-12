@@ -60,14 +60,32 @@ namespace mini
         }
 
         template<typename T>
-        T* getComponentByClass()const
+        std::vector<T*> getComponentsByClass()const
         {
+            std::vector<T*> out;
+            out.reserve(m_components.size());
             for(ActorComponent* c:m_components)
             {
-                if(T* t = dynamic_cast<T*>(c))return t;
+                if(T* t = dynamic_cast<T*>(c))
+                {
+                    out.push_back(t);
+                }
             }
-            return nullptr;
+            return out;
         }
+
+// template<typename T>
+// std::vector<T*> GetComponentsByClass() const
+// {
+//     std::vector<T*> out;
+//     out.reserve(components_.size());
+//     for (ActorComponent* c : components_)
+//     {
+//         if (c->IsPendingKill()) continue;      // 已排队待删的不要再画一帧
+//         if (T* t = dynamic_cast<T*>(c)) out.push_back(t);
+//     }
+//     return out;                                // 返回 vector：容器顺序未定义，调用方自己排
+// }
 
         void destructComponent(ActorComponent* c)
         {

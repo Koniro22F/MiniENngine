@@ -2,6 +2,7 @@
 #include <vector>
 #include "object.h"
 #include <unordered_set>
+#include "../scene/Camera.h"//此处向下依赖
 
 //对象管理器 / 注册表（Registry）：持有所有活跃对象，提供查询、计数；
 //生命周期调度器：Spawn → BeginPlay → Update → EndPlay → delete 的固定流程
@@ -15,49 +16,57 @@ namespace mini
         T* spawn(Args&&... args)
         {
             T* obj = new T(std::forward<Args>(args)...);
-            toAdd_.push_back(obj);
+            m_toAdd.push_back(obj);
             return obj;
         }
         void destroy(Object* pobj);
 
         void update(float dt)
         {
-            for (Object* pobj : objects_) pobj->update(dt);
-            for (Object* obj : toAdd_) { objects_.insert(obj); obj->beginPlay(); }
-            toAdd_.clear();
-            for(Object* pobj:toDelete)
+            for (Object* pobj : m_objects) pobj->update(dt);
+            for (Object* obj : m_toAdd) { m_objects.insert(obj); obj->beginPlay(); }
+            m_toAdd.clear();
+            for(Object* pobj:m_toDelete)
             {
-                if(objects_.erase(pobj)==0) continue;
+                if(m_objects.erase(pobj)==0) continue;
                 pobj->endPlay();
                 delete pobj;
             }
-            toDelete.clear();
+            m_toDelete.clear();
         }
+
+        
 
         void clear()
         {
-            for(Object* pobj:objects_)
+            for(Object* pobj:m_objects)
             {
                 pobj->endPlay();
                 delete pobj;
             }
-            for(Object* pobj:toAdd_)
+            for(Object* pobj:m_toAdd)
             {
                 delete pobj;
             }
-            toAdd_.clear();
-            toDelete.clear();
+            m_toAdd.clear();
+            m_toDelete.clear();
         }
 
         const std::unordered_set<Object*>& getAll()
         {
-            return objects_;
+            return m_objects;
         }
-        size_t getCount() const{return objects_.size();}
+        size_t getCount() const{return m_objects.size();}
+        
+        Camera& GetCamera() { return m_camera; }
+
+        void render();        
+
         private:
-        std::unordered_set<Object*> objects_;//活跃集合
-        std::vector<Object*>toAdd_;//待加入
-        std::unordered_set<Object*>toDelete;//待删除
+        Camera m_camera; 
+        std::unordered_set<Object*> m_objects;//活跃集合
+        std::vector<Object*>m_toAdd;//待加入
+        std::unordered_set<Object*>m_toDelete;//待删除
 
     };
     extern World gWorld;

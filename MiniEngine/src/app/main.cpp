@@ -3,6 +3,7 @@
 #include <easyx.h>
 #include "../core/world.h"
 #include "../core/Math.h"
+#include "../core/ResourceManager.h"
 #include <random>
 #include <cstdio>
 #include <tchar.h>
@@ -10,6 +11,7 @@
 #include "../scene/ActorComponent.h"
 #include "../scene/SceneComponent.h"
 #include "../scene/RenderComponent.h"
+
 
 
 using namespace mini;
