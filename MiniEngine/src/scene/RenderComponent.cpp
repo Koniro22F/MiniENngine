@@ -17,7 +17,6 @@ namespace mini
         RenderComponent::DrawRect r;
         for(RenderComponent* rCmp:rCmps)
         {
-                if (!rCmp->isVisible())          { ++culled; continue; }
                 if (!rCmp->computeRect(cam, r))  { ++culled; continue; }
                 rCmp->render(r);      
                 ++drawn;

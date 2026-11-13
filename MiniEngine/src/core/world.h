@@ -9,6 +9,9 @@
 
 namespace mini
 {
+    class Actor;
+    class RenderComponent;
+
     class World
     {
         public:
@@ -17,21 +20,39 @@ namespace mini
         template<typename T,typename... Args>
         T* spawn(Args&&... args)
         {
-            T* obj = new T(std::forward<Args>(args)...);
-            m_toAdd.push_back(obj);
-            return obj;
+            T* pobj = new T(std::forward<Args>(args)...);
+            m_toAdd.push_back(pobj);
+            if constexpr(std::is_base_of<Actor,T>){m_toAddActors.push_back(pobj)}
+            return pobj;
         }
         void destroy(Object* pobj);
 
         void update(float dt)
         {
             for (Object* pobj : m_objects) pobj->update(dt);
-            for (Object* obj : m_toAdd) { m_objects.insert(obj); obj->beginPlay(); }
-            m_toAdd.clear();
+
+            //结算新增 ,通过adding缓存避免在新增beginplay中新增导致迭代器失效
+            if(!m_toAdd.empty())
+            {
+                std::vector<Object*> adding;
+                std::vector<Actor*> addingActors;
+                adding.swap(m_toAdd);
+                addingActors.swap(m_toAddActors);
+
+                for (Object* pobj : adding)      m_objects.insert(pobj);
+                for (Actor*  pact : addingActors) m_actors.push_back(pact);
+                for (Object* pobj : adding)      pobj->beginPlay();
+            }
+
+            //结算删除
             for(Object* pobj:m_toDelete)
             {
-                if(m_objects.erase(pobj)==0) continue;
+                if(m_objects.erase(pobj) == 0) continue;
                 pobj->endPlay();
+                if (Actor* pact = dynamic_cast<Actor*>(pobj))
+                {
+                    m_actors.erase(std::remove(m_actors.begin(),m_actors.end(),pact),m_actors.end());
+                }
                 delete pobj;
             }
             m_toDelete.clear();
@@ -51,14 +72,15 @@ namespace mini
             {
                 delete pobj;
             }
+            m_objects.clear();
             m_toAdd.clear();
+            m_toAddActors.clear();
             m_toDelete.clear();
+            m_actors.clear();
         }
 
-        const std::unordered_set<Object*>& getAll()
-        {
-            return m_objects;
-        }
+        const std::unordered_set<Object*>& getAll(){return m_objects;}
+        const std::vector<Actor*>& getActors() const { return m_actors; }
         size_t getCount() const{return m_objects.size();}
         
         Camera& GetCamera() { return m_camera; }
@@ -67,10 +89,14 @@ namespace mini
 
         private:
         Camera m_camera; 
+
         std::unordered_set<Object*> m_objects;//活跃集合
         std::vector<Object*>m_toAdd;//待加入
         std::unordered_set<Object*>m_toDelete;//待删除
 
+        std::vector<Actor*> m_actors;
+        std::vector<Actor*> m_toAddActors;
+        std::vector<RenderComponent*> m_renderComponents;
     };
     extern World gWorld;
 }

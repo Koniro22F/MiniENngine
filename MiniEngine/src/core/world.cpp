@@ -23,30 +23,24 @@ namespace mini
 
     void World::render()
     {
+        static int drawn = 0,culled = 0,acc = 0;
+
         ::cleardevice();
 
-        std::vector<RenderComponent*> renderVector;
-        for(Object* pObj:m_objects)
+        for(Actor* pAct:m_actors)
         {
-            if(Actor* pact = dynamic_cast<Actor*>(pObj))
+            for(ActorComponent* pC:pAct->getComponents())
             {
-                for(RenderComponent* rCmp:pact->getComponentsByClass<RenderComponent>())
-                {
-                    renderVector.push_back(rCmp);
-                }
+                if(auto* rC = dynamic_cast<RenderComponent*>(pC)){m_renderComponents.push_back(rC);}
             }
-            
         }
-        int drawn,culled = 0;
-        renderAll(renderVector,m_camera,drawn,culled);
 
-        //调试
-        static int acc = 0;
-        if (++acc % 30 == 0)
-        printf("[render] drawn=%d culled=%d\n", drawn, culled);
+        if(++acc % 30 == 0)//每30帧显示一次
+        {
+            std::printf("[render] drawn=%d culled=%d actors=%zu\n", drawn, culled, m_actors.size());
+        }
 
         ::FlushBatchDraw();
-
     }    
 }
 
