@@ -12,6 +12,8 @@ namespace mini
     class World
     {
         public:
+        ~World() {clear();}
+        
         template<typename T,typename... Args>
         T* spawn(Args&&... args)
         {
@@ -44,6 +46,7 @@ namespace mini
                 pobj->endPlay();
                 delete pobj;
             }
+            m_objects.clear();
             for(Object* pobj:m_toAdd)
             {
                 delete pobj;

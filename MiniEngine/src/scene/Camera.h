@@ -11,6 +11,10 @@ namespace mini
         Vec2 m_position;//相机坐标
         float zoom = 1.f;//放大系数
 
+        void setPosition(const Vec2& p) { m_position = p; }
+        void move(const Vec2& d)        { m_position += d; }
+        void setZoom(float z)           { zoom = (z > 0.01f && z < 10.f) ? z : 1.f; }
+
         //屏幕坐标转世界坐标
         Vec2 screenToWorld(const Vec2& sp) const
         {

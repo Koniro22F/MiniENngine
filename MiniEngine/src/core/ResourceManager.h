@@ -4,9 +4,10 @@
 
 namespace mini
 {
-    class Resorcemanager
+    class ResourceManager
     {
-        ~Resorcemanager() {for (auto iPair:m_cache){delete iPair.second;}}
+        public:
+        ~ResourceManager() {for (auto iPair:m_cache){delete iPair.second;}}
 
         IMAGE* load(const std::wstring& path,int w,int h)
         {
@@ -22,6 +23,7 @@ namespace mini
                 return nullptr;
             }
             //创建成功
+            m_cache[path] = pImg;  
             return pImg;
         }
     private:

@@ -36,8 +36,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_custom_command(TARGET minisilk POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
     "${CMAKE_SOURCE_DIR}/asset"
-    "$<TARGET_FILE_DIR:minisilk>/assert"
-    COMMENT "同步 asset/ 到输出目录"
+    "$<TARGET_FILE_DIR:minisilk>/asset"
+    COMMENT "同步 assert/ 到输出目录"
 )
 
 
