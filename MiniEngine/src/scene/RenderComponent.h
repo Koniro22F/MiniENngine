@@ -24,7 +24,7 @@ namespace mini
         bool load(const wchar_t* path,int w,int h )
         {
             IMAGE* pImg = new IMAGE();
-            if(::loadimage(m_pImage,path,w,h)!=0)
+            if(::loadimage(pImg,path,w,h)!=0)
             {
                 delete pImg;
                 return false;
@@ -40,9 +40,9 @@ namespace mini
             if(m_pImage && m_ownImage)
             {
                 delete m_pImage;
-                m_pImage = nullptr;
                 m_ownImage = false;
             }
+            m_pImage = nullptr;
         }
 
         void setImage(IMAGE* pImg)
