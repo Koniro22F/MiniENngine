@@ -11,6 +11,8 @@
 #include "../scene/ActorComponent.h"
 #include "../scene/SceneComponent.h"
 #include "../scene/RenderComponent.h"
+#include "../scene/Animation.h"
+#include "../scene/Animator.h"
 
 using namespace mini;
 

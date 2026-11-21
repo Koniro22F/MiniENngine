@@ -47,7 +47,7 @@ namespace mini
 
         void setImage(IMAGE* pImg)
         {
-            if(pImg ==m_pImage){return;}
+            if(pImg == m_pImage){return;}
             releaseImage();
             m_pImage = pImg;
             m_ownImage = false;
