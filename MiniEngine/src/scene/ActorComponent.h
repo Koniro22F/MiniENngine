@@ -9,7 +9,6 @@
 namespace mini
 {
     class Actor;//实体节点
-    class SceneComponent;//ActorComponent 的特化，额外带有变换
 
     class ActorComponent:public Object//挂载的能力组件
     {

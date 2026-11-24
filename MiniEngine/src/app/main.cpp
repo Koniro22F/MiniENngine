@@ -40,6 +40,34 @@ class Block : public Actor
         int      m_order;
     };
 
+    class Player:public Actor
+    {
+        public:
+        Player(int layer,int order):m_layer(layer), m_order(order){}
+
+        void beginPlay() override
+        {
+            m_prender = constructComponent<RenderComponent>();
+            m_panim = constructComponent<Animator>();
+            m_prender->attachTo(m_pRoot);
+            m_panim->setUpAttachment(m_prender);
+            m_panim->add("walk",L"./asset/Character/walk",8);
+            m_panim->add("standby",L"./asset/Character/standby",8);
+            m_panim->add("attack",L"./asset/Character/attack",24);
+            
+            getRoot()->setLocalScale(Vec2{0.5f, 0.5f}); 
+        }
+
+        Animator* getAnim() {return m_panim;}
+
+        private:
+        std::wstring m_path;
+        RenderComponent* m_prender = nullptr;
+        Animator* m_panim = nullptr;
+        int  m_layer;
+        int  m_order;
+    };
+
 int main()
 {
     ::initgraph(WIN_W,WIN_H);
@@ -56,7 +84,7 @@ int main()
     mid->setLocalPosition  (Vec2{   0.f, 100.f});
     front->setLocalPosition(Vec2{ 220.f, 100.f});
 
-    Actor* player = gWorld.spawn<Block>(Vec2{40.f, 90.f}, RGB(230, 230, 120), 5);
+    Player* player = gWorld.spawn<Player>(1,1);
     player->setLocalPosition(Vec2{0.f, 240.f});
 
     Actor* lastSpawned = nullptr;
@@ -76,30 +104,37 @@ int main()
             last = now;
             float dt = (std::min)(rawDt, 0.05f); // 钳制
 
+            gWorld.update(dt);
+
             Vec2 dir{0.f, 0.f};
-            if (GetAsyncKeyState('A') & 0x8000) dir.x -= 1.f;
-            if (GetAsyncKeyState('D') & 0x8000) dir.x += 1.f;
-            if (GetAsyncKeyState('W') & 0x8000) dir.y -= 1.f;
-            if (GetAsyncKeyState('S') & 0x8000) dir.y += 1.f;
+            if (GetAsyncKeyState('A') & 0x8000) {dir.x -= 1.f;if(!player->getAnim()->isPlaying("walk")) {player->getAnim()->play("walk");}   }
+            if (GetAsyncKeyState('D') & 0x8000) {dir.x += 1.f;if(!player->getAnim()->isPlaying("walk")) {player->getAnim()->play("walk");}   }
+            if (GetAsyncKeyState('W') & 0x8000) {dir.y -= 1.f;if(!player->getAnim()->isPlaying("walk")) {player->getAnim()->play("walk");}   }
+            if (GetAsyncKeyState('S') & 0x8000) {dir.y += 1.f;if(!player->getAnim()->isPlaying("walk")) {player->getAnim()->play("walk");}   }
+                        
             if (dir.x != 0.f || dir.y != 0.f)
             {
+
                 player->setLocalPosition(player->getWorldPosition()
                                         + dir.nomallized() * (300.f * dt));  // ★ 乘 dt
             }
-
-            if (GetAsyncKeyState(VK_SPACE) & 0x0001)   // 按下瞬间
+            else
             {
-                lastSpawned = gWorld.spawn<Block>(Vec2{60.f, 60.f}, RGB(200, 80, 200), 4);
-                lastSpawned->setLocalPosition(player->getWorldPosition() + Vec2{0.f, -90.f});
-            }
-            if (GetAsyncKeyState('Z') & 0x0001)
-            {
-                if (lastSpawned) { gWorld.destroy(lastSpawned); lastSpawned = nullptr; }
+                if(!player->getAnim()->isPlaying("standby")) {player->getAnim()->play("standby");}
             }
 
+            if (GetAsyncKeyState('J') & 0x0001)
+            {
+                if(!player->getAnim()->isPlaying("attack")) 
+                {
+                    // printf("攻击");
+                    player->getAnim()->play("attack");
+                }
+            }
 
 
-            gWorld.update(dt);
+
+
             //渲染
             gWorld.getCamera().setPosition(player->getWorldPosition());
 

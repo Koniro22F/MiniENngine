@@ -49,7 +49,7 @@ namespace mini
         {
                 if (m_pImage)
             {
-                BLENDFUNCTION bf{AC_SRC_ALPHA, 0, m_alpha, AC_SRC_ALPHA};
+                BLENDFUNCTION bf{AC_SRC_OVER, 0, m_alpha, AC_SRC_ALPHA};
                 AlphaBlend(GetImageHDC(), r.x, r.y, r.w, r.h,
                         GetImageHDC(m_pImage), 0, 0,
                         m_pImage->getwidth(), m_pImage->getheight(), bf);

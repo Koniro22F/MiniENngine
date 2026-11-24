@@ -17,7 +17,7 @@ namespace mini
             Animation a;
             for(int i = 0;i<count;i++)
             {
-                std::wstring path = folder + std::to_wstring(i)+L".png";
+                std::wstring path = folder +L"/"+ std::to_wstring(i)+L".png";
                 IMAGE* pimg = new IMAGE();
                 if(loadimage(pimg,path.c_str(),0,0) != 0)
                 {
@@ -42,12 +42,19 @@ namespace mini
             pushToRenderer();
         }
 
+        bool isPlaying(const std::string& state)
+        {
+            return m_pcurAnm == &(*(m_animations.find(state))).second;
+        }
+
         void update(float dt) override
         {
             if(!m_pcurAnm){return;}
             m_pcurAnm->tick(dt);
             pushToRenderer();
         }
+
+        Animation* getCurrentAnimation(){return m_pcurAnm;}
 
         private:
         void pushToRenderer()//提取动画帧数据给渲染器

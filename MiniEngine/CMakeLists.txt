@@ -1,9 +1,14 @@
-    add_library(miniengine STATIC     
-    src/core/object.cpp
-    src/core/world.cpp
-    src/core/Math.cpp
-    src/scene/ActorComponent.cpp
-    src/scene/RenderComponent.cpp)
+add_library(miniengine STATIC     
+src/core/object.cpp
+src/core/world.cpp
+src/core/Math.cpp
+src/scene/ActorComponent.cpp
+src/scene/RenderComponent.cpp)
+
+target_sources(miniengine PUBLIC
+src/scene/Effect.h
+src/pch.h
+)
 
 target_link_libraries(miniengine PRIVATE project_unicode)
 
@@ -11,6 +16,7 @@ set(EASYX_ROOT "E:/EasyX")
 
 # 头文件：easyx.h / graphics.h
 target_include_directories(miniengine PUBLIC "${EASYX_ROOT}/include")
+target_include_directories(miniengine PUBLIC "${CMAKE_SOURCE_DIR}")
 
 ##当前编译环境下，一个 void* 指针占几个字节（Byte）
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
@@ -20,6 +26,8 @@ else()
 endif()
 
 target_link_directories(miniengine PUBLIC "${EASYX_LIB_DIR}")
+
+target_precompile_headers(miniengine PRIVATE "src/pch.h")
 
 target_link_libraries(miniengine PUBLIC
     user32 gdi32 gdiplus msimg32 winmm imm32
