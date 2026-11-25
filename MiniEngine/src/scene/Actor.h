@@ -27,6 +27,7 @@ namespace mini
                 if(pAct)
                 {
                     pAct->m_pParent = nullptr;
+                    if (pAct->m_pRoot) pAct->m_pRoot->detatch(); 
                 }
             }
             m_children.clear();
@@ -50,12 +51,22 @@ namespace mini
             }
         }
 
+        // 组件的 beginPlay：Actor 已经被 World 收进活跃集合时，再创建的组件立即 beginPlay，
+        // 避免出现"组件永远收不到 beginPlay"这种半成品 API。
+        void beginPlay() override
+        {
+            if (m_beganPlay) { return; }   // 幂等：重复调用不会重复创建组件
+            m_beganPlay = true;
+            for (ActorComponent* c : m_components) { c->beginPlay(); }
+        }
+
         template<typename T,typename... Args>
         T* constructComponent(Args&&... args)
         {
             T* c = new T(std::forward<Args>(args)...);
             c->setOwner(this);
             m_components.insert(c);
+            if (m_beganPlay) { c->beginPlay(); }
             return c;
         }
 
@@ -73,19 +84,6 @@ namespace mini
             }
             return out;
         }
-
-// template<typename T>
-// std::vector<T*> GetComponentsByClass() const
-// {
-//     std::vector<T*> out;
-//     out.reserve(components_.size());
-//     for (ActorComponent* c : components_)
-//     {
-//         if (c->IsPendingKill()) continue;      // 已排队待删的不要再画一帧
-//         if (T* t = dynamic_cast<T*>(c)) out.push_back(t);
-//     }
-//     return out;                                // 返回 vector：容器顺序未定义，调用方自己排
-// }
 
         void destructComponent(ActorComponent* c)
         {
@@ -113,6 +111,9 @@ namespace mini
         Vec2 getWorldScale() const {return m_pRoot->getWorldScale();}
 
         void setLocalPosition(const Vec2& pos){ m_pRoot->setLocalPosition(pos);}
+        const Vec2& getLocalPosition() const { return m_pRoot->getLocalPosition(); }
+        float getLocalRotation() const { return m_pRoot->getLocalRotation(); }
+        const Vec2& getLocalScale() const { return m_pRoot->getLocalScale(); }
         void setLocalRotation(float deg){ m_pRoot->setLocalRotation(deg);}
         void setLocalScale(const Vec2& sca){ m_pRoot->setLocalScale(sca);}
 
@@ -137,10 +138,15 @@ namespace mini
 
         void update(float dt) override
         {
-            for(ActorComponent* pcmp:m_components)
+            // 用复用的快照缓冲遍历：组件在自己 update 里再 constructComponent 时，
+            // 会往 m_components（unordered_set）里插入并可能 rehash —— 直接遍历会崩。
+            m_updateScratch.assign(m_components.begin(), m_components.end());
+            for(ActorComponent* pcmp:m_updateScratch)
             {
+                if (pcmp->isPendingKill()) { continue; }   // 待删组件本帧不该再跑逻辑
                 pcmp->update(dt);
             }
+            m_updateScratch.clear();
             flushPendingComponents();
         }
 
@@ -150,8 +156,10 @@ namespace mini
         protected:
         SceneComponent* m_pRoot;
         std::unordered_set<ActorComponent*> m_components;
+        bool m_beganPlay = false;
         // 延迟销毁保住的是对象的生命周期，保不住容器的遍历状态。
         std::vector<ActorComponent*>        m_pendingRemove;   // 待摘除队列（帧末清空）:仅容器尾添加数据，从头到尾依次遍历，vector效率最高
+        std::vector<ActorComponent*>        m_updateScratch;   // 遍历快照缓冲（复用，避免每帧分配）
         Actor* m_pParent;
         std::unordered_set<Actor*> m_children;
         

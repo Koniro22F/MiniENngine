@@ -6,7 +6,15 @@ src/scene/ActorComponent.cpp
 src/scene/RenderComponent.cpp)
 
 target_sources(miniengine PUBLIC
+src/core/ResourceManager.h
 src/scene/Effect.h
+src/scene/Actor.h
+src/scene/ActorComponent.h
+src/scene/Animation.h
+src/scene/Camera.h
+src/scene/RenderComponent.h
+src/scene/SceneComponent.h
+src/MyDebug.h
 src/pch.h
 )
 
@@ -28,6 +36,10 @@ endif()
 target_link_directories(miniengine PUBLIC "${EASYX_LIB_DIR}")
 
 target_precompile_headers(miniengine PRIVATE "src/pch.h")
+
+target_compile_definitions(miniengine PUBLIC 
+$<$<CONFIG:Debug,RelWithDebInfo>:MY_PROJECT_DEBUG>
+)
 
 target_link_libraries(miniengine PUBLIC
     user32 gdi32 gdiplus msimg32 winmm imm32

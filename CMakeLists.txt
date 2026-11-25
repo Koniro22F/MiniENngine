@@ -28,10 +28,16 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 #   C:/ming64/x86_64-w64-mingw32/lib/libeasyx.a
 
 # add_custom_target(check_layers ALL
-#     COMMAND ${CMAKE_COMMAND} -DSRC_DIR=${CMAKE_SOURCE_DIR}/src
+#     COMMAND ${CMAKE_COMMAND} -DSRC_DIR=${CMAKE_SOURCE_DIR}/MiniEngine/src
 #     -P ${CMAKE_SOURCE_DIR}/LayeringCheck.cmake
 #     COMMENT "检查 Engine/Game 分层"
 # )
+add_custom_target(check_layers
+    COMMAND ${CMAKE_COMMAND} -DSRC_DIR=${CMAKE_SOURCE_DIR}/MiniEngine/src
+            -P ${CMAKE_SOURCE_DIR}/LayeringCheck.cmake
+    COMMENT "检查 Engine/Game 分层"
+    VERBATIM
+)
 
 add_custom_command(TARGET minisilk POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
@@ -42,6 +48,7 @@ add_custom_command(TARGET minisilk POST_BUILD
 
 
 # add_dependencies(minisilk check_layers)  
+# ↑ 想每次构建都跑分层检查，就把上面这行取消注释（或把 check_layers 加 ALL）  
 
 ##开启测试
 # include (CTest)

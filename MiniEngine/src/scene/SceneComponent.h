@@ -8,6 +8,9 @@ namespace mini
     class SceneComponent:public ActorComponent//空间坐标组件
     {
         public:
+
+        ~SceneComponent() {if(m_pParent){m_pParent->m_children.erase(this);m_pParent = nullptr;}}
+
         void setLocalPosition(const Vec2& p){m_localPos = p;}
         void setLocalRotation(float deg){m_localRot = deg;}
         void setLocalScale(const Vec2& s){m_localScale = s;}

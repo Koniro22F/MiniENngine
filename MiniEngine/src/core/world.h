@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include <functional>
 #include "object.h"
 #include <unordered_set>
 #include <type_traits>
@@ -36,6 +37,11 @@ namespace mini
 
         void update(float dt);
 
+        // 渲染组件自注册：构造时登记、析构时注销。
+        // 这样 render() 不用每帧遍历所有 Actor 的所有组件再 dynamic_cast。
+        void registerRenderer(RenderComponent* rc);
+        void unregisterRenderer(RenderComponent* rc);
+
         
 
         void clear()
@@ -63,10 +69,15 @@ namespace mini
         
         Camera&  getCamera() { return m_camera; }
 
-        void render();        
+        void render();
+
+        // 覆盖层回调：在 cleardevice 之后、FlushBatchDraw 之前执行。
+        // 用来画 HUD / 调试信息 —— 否则你在 render() 之后 outtextxy，下一帧就被擦了。
+        void setOverlay(std::function<void()> fn) { m_overlay = std::move(fn); }
 
         private:
-        Camera m_camera; 
+        Camera m_camera;
+        std::function<void()> m_overlay; 
 
         std::unordered_set<Object*> m_objects;//活跃集合
         std::vector<Object*>m_toAdd;//待加入

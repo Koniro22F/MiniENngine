@@ -13,7 +13,6 @@ namespace mini
     class ActorComponent:public Object//挂载的能力组件
     {
         public:
-        ActorComponent():m_pOwner(nullptr){}
         virtual ~ActorComponent() = default;
         void setOwner(Actor* a){m_pOwner = a;}
         Actor* getOwner() const {return m_pOwner;}
@@ -22,6 +21,6 @@ namespace mini
         void markPendingKill(){m_pendingKill_ = true;}
         protected:
         bool m_pendingKill_ = false;//标志位查重防止重复入队
-        Actor* m_pOwner;
+        Actor* m_pOwner = nullptr;
     };
 }
