@@ -25,7 +25,7 @@ namespace mini
             if (::loadimage(pImg, path.c_str(), w, h) != 0)
             {
                 delete pImg;
-                DBG_STRING("图片资源加载失败")
+                DBG_STRING("[ResourceManager]:图片资源加载失败")
                 return nullptr;
             }
             m_cache.emplace(path, pImg);

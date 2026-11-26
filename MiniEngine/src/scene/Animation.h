@@ -12,8 +12,8 @@ namespace mini
     class Animation
     {
     public:
-        float m_interval = 0.125f;              // 每帧秒数
-        std::vector<IMAGE*> m_frames;           // 非拥有指针
+        float m_interval = 0.1f;              // 每帧秒数
+        std::vector<IMAGE*> m_frames;
         bool  m_looping  = true;
         bool  m_finished = false;
 
@@ -28,7 +28,6 @@ namespace mini
             m_acc += dt;
             bool wrapped = false;
 
-            // 用 while 而不是 if：掉帧时一帧内补多帧，保证【动画总时长】不变
             while (m_acc >= m_interval)
             {
                 m_acc -= m_interval;
@@ -38,7 +37,6 @@ namespace mini
                 {
                     if (!m_looping)
                     {
-                        // 非循环：停在最后一帧，补发最后一帧事件，然后只通知一次"播完"
                         m_finished = true;
                         m_index = last;
                         fireNotification(m_index);

@@ -4,11 +4,11 @@
 #include "Animation.h"
 #include "RenderComponent.h"
 #include "../core/ResourceManager.h"
+#include "../MyDebug.h"
 
 #include <string>
 #include <unordered_map>
-#include <cstdio>
-#include <utility>
+
 
 namespace mini
 {
@@ -23,7 +23,7 @@ namespace mini
         {
             if (count <= 0)
             {
-                std::printf("[Animator] add(\"%s\"): count <= 0\n", state.c_str());
+                DBG_STRING("[Animator]:图片资源加载失败,count不得<=0")
                 return false;
             }
 
@@ -35,14 +35,11 @@ namespace mini
             for (int i = 0; i < count; ++i)
             {
                 const std::wstring path = folder + L"/" + std::to_wstring(i) + L".png";
-                // 走 ResourceManager：同一张图被多个状态/多个角色引用时只解码一次，
-                // 且 IMAGE 所有权归它 —— 这里拿到的指针不能 delete。
                 IMAGE* pimg = ResourceManager::get().load(path);
                 if (!pimg)
                 {
-                    std::printf("[Animator] add(\"%s\"): 加载失败 -> %ls\n",
-                                state.c_str(), path.c_str());
-                    return false;                   // a 里的指针都不归我们，无需清理
+                    DBG_STRING("[Animator]:图片资源加载失败,路径不存在")
+                    return false;
                 }
                 a.m_frames.push_back(pimg);
             }
@@ -51,16 +48,15 @@ namespace mini
             return true;
         }
 
-        // 播放某状态；成功返回 true。未知状态不再直接崩，只打日志。
         bool play(const std::string& state)
         {
             auto it = m_animations.find(state);
             if (it == m_animations.end())
             {
-                std::printf("[Animator] unknown state: %s\n", state.c_str());
+                std::printf("[Animator]: unknown state: %s\n", state.c_str());
                 return false;
             }
-            if (m_pcurAnm == &it->second && !it->second.isFinished()) { return true; }  // 已在播且没播完
+            if (m_pcurAnm == &it->second && !it->second.isFinished()) { return true; }
 
             m_pcurAnm    = &it->second;
             m_curAnmName = state;
@@ -69,7 +65,6 @@ namespace mini
             return true;
         }
 
-        // 常用写法：不在播就切过去
         bool playIfNot(const std::string& state)
         {
             return isPlaying(state) ? true : play(state);
@@ -83,7 +78,6 @@ namespace mini
 
         bool isCurrentFinished() const { return m_pcurAnm && m_pcurAnm->isFinished(); }
 
-        // 给非循环动画挂"播完回调"（注意：回调里 Destroy 是延迟删除，本帧仍然安全）
         void setOnFinished(const std::string& state, std::function<void()> fn)
         {
             auto it = m_animations.find(state);
@@ -104,9 +98,7 @@ namespace mini
         {
             if (!m_pcurAnm) { return; }
             m_pcurAnm->tick(dt);
-            // tick 里可能触发了 onFinished -> destroy(this 的 owner)，
-            // 但 World 的删除是延迟到本帧末的，这里继续访问成员是安全的。
-            pushToRenderer(/*force=*/false);
+            pushToRenderer(false);//默认不强制切换
         }
 
         Animation* getCurrentAnimation() { return m_pcurAnm; }

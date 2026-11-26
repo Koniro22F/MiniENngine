@@ -18,9 +18,9 @@ using namespace mini;
 
 namespace
 {
-    constexpr wchar_t* idleDir = L".Asset\\Animations\\Player\\Idle";
-    constexpr wchar_t* walkDir    = L".Asset\\Animations\\Player\\Walk";
-    constexpr wchar_t* attackDir  = L".Asset\\Animations\\Player\\Attack_0";
+    constexpr wchar_t* idleDir = L"Asset\\Animations\\Player\\Idle";
+    constexpr wchar_t* walkDir    = L"Asset\\Animations\\Player\\Walk";
+    constexpr wchar_t* attackDir  = L"Asset\\Animations\\Player\\Attack_0";
 
     void drawHud(float fps, size_t objs)
     {
@@ -76,15 +76,13 @@ public:
         m_panim = constructComponent<Animator>();
         m_panim->setUpAttachment(m_prender);
 
-        // 三段动画帧率完全不同：站姿慢、走稍快、攻击最快（24 帧 0.03s ≈ 0.72s 完整出招）
-        m_panim->add("idle", idleDir,  5, 0.14f, true);
-        m_panim->add("walk",    walkDir,     7, 0.09f, true);
-        m_panim->add("attack",  attackDir,  5, 0.03f, false);
+        m_panim->add("idle",idleDir,  6, 0.1f, true);
+        m_panim->add("walk",walkDir,     8, 0.1f, true);
+        m_panim->add("attack",attackDir,  5, 0.1f, false);
 
-        // 非循环动画播完自动回站姿 —— 否则会永久卡在最后一帧，且 isPlaying("attack") 永远为真
-        m_panim->setOnFinished("attack", [this]() { m_panim->play("standby"); });
+        m_panim->setOnFinished("attack", [this]() { m_panim->play("idle"); });
 
-        m_panim->play("standby");
+        m_panim->play("idle");
         getRoot()->setLocalScale(Vec2{ 0.5f, 0.5f });
     }
 
@@ -121,14 +119,7 @@ int main()
     mid->setLocalPosition(Vec2{    0.f, 100.f });
     front->setLocalPosition(Vec2{ 220.f, 100.f });
 
-    // 走廊上一排标记物，用来验证相机跟随
-    for (int i = 0; i < 6; ++i)
-    {
-        Actor* pillar = gWorld.spawn<Block>(Vec2{ 40.f, 200.f }, RGB(90, 90, 110), 0, i);
-        pillar->setLocalPosition(Vec2{ 600.f + i * 400.f, 180.f });
-    }
 
-    // 玩家 layer = 5：盖在三个演示方块之上，否则站在方块背后看不见（这就是 layer 的作用）
     Player* player = gWorld.spawn<Player>(5, 0);
     player->setLocalPosition(Vec2{ 0.f, 240.f });
 
@@ -151,10 +142,8 @@ int main()
         last = tNow;
         const float dt = (std::min)(rawDt, 0.05f);   // 钳制：拖窗口/断点后不要一步跳太远
 
-        // 1) 逻辑
         gWorld.update(dt);
 
-        // 2) 输入（阶段 5 会被 Controller / InputComponent 取代）
         Animator* anim = player->getAnim();
         if (!anim) { continue; }                     // spawn 后第一帧 beginPlay 还没跑
 
@@ -166,8 +155,6 @@ int main()
 
         if (dir.x != 0.f || dir.y != 0.f)
         {
-            // 局部坐标就用局部坐标算。原来是 setLocalPosition(getWorldPosition() + ...)，
-            // 现在因为 player 没有父节点才碰巧正确，挂到移动平台上立刻错。
             player->setLocalPosition(player->getLocalPosition() + dir.nomallized() * (300.f * dt));
             anim->playIfNot("walk");
         }
@@ -178,20 +165,6 @@ int main()
 
         if (GetAsyncKeyState('J') & 0x0001) { anim->playIfNot("attack"); }
 
-        if (GetAsyncKeyState('K') & 0x0001)
-        {
-            Effect* fx = gWorld.spawn<Effect>();
-            fx->setLocalPosition(player->getWorldPosition() + Vec2{ 0.f, -60.f });
-            fx->playOnce("burst", walkDir, 8, 0.04f);   // 组件在 beginPlay 时创建，这里只登记
-        }
-
-        if (GetAsyncKeyState('V') & 0x0001)
-        {
-            bFrontVisible = !bFrontVisible;
-            static_cast<Block*>(front)->getRender()->setVisible(bFrontVisible);
-        }
-
-        // 3) 相机 + 渲染（HUD 由 overlay 钩子在里面画）
         gWorld.getCamera().setPosition(player->getWorldPosition());
         gWorld.render();
 

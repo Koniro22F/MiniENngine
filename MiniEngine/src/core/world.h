@@ -3,7 +3,6 @@
 #include <functional>
 #include "object.h"
 #include <unordered_set>
-#include <type_traits>
 #include <algorithm>
 #include "../scene/Camera.h"//此处向下依赖
 #include "../scene/Actor.h"//此处向下依赖
