@@ -19,7 +19,6 @@ namespace mini
             m_toDelete.insert(pobjzi);
         }
         m_toDelete.insert(pObj);
-
     }
 
     void World::registerRenderer(RenderComponent* rc)
@@ -57,9 +56,6 @@ namespace mini
     {
             for (Object* pobj : m_objects)
             {
-                // 本帧内已经被 destroy 的对象不要再跑逻辑：
-                // 否则它会在"被标记删除"到"真正 delete"之间多跑一次 update，
-                // 常见症状是特效销毁前又触发一次回调、或攻击盒多打一下。
                 if (m_toDelete.find(pobj) != m_toDelete.end()) { continue; }
                 pobj->update(dt);
             }
@@ -101,8 +97,6 @@ namespace mini
                     {
                         m_actors.erase(std::remove(m_actors.begin(),m_actors.end(),pact),m_actors.end());
                     }
-                    std::printf("[world] destroy %s (actors=%zu)\n", pobj->getName().c_str(), m_actors.size());
-                    std::fflush(stdout);
                     delete pobj;
                 }
             }

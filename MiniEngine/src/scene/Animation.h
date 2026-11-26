@@ -9,8 +9,6 @@
 namespace mini
 {
     // 一段动画的【数据 + 播放进度】。
-    // 生命周期约定：m_frames 里的 IMAGE* 归 ResourceManager 所有，
-    //   所以本类不 delete、也不需要析构函数（原来每帧 new 出来的图会全部泄漏）。
     class Animation
     {
     public:

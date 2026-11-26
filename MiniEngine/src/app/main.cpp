@@ -1,7 +1,6 @@
 ﻿#include <iostream>
 #include <chrono>
 #include <easyx.h>
-#include <tchar.h>
 #include <cstdio>
 #include <random>
 #include "../core/world.h"
@@ -19,9 +18,9 @@ using namespace mini;
 
 namespace
 {
-    const wchar_t* kStandbyDir = L"./asset/Character/standby";
-    const wchar_t* kWalkDir    = L"./asset/Character/walk";
-    const wchar_t* kAttackDir  = L"./asset/Character/attack";
+    constexpr wchar_t* idleDir = L".Asset\\Animations\\Player\\Idle";
+    constexpr wchar_t* walkDir    = L".Asset\\Animations\\Player\\Walk";
+    constexpr wchar_t* attackDir  = L".Asset\\Animations\\Player\\Attack_0";
 
     void drawHud(float fps, size_t objs)
     {
@@ -78,9 +77,9 @@ public:
         m_panim->setUpAttachment(m_prender);
 
         // 三段动画帧率完全不同：站姿慢、走稍快、攻击最快（24 帧 0.03s ≈ 0.72s 完整出招）
-        m_panim->add("standby", kStandbyDir,  8, 0.14f, true);
-        m_panim->add("walk",    kWalkDir,     8, 0.09f, true);
-        m_panim->add("attack",  kAttackDir,  24, 0.03f, false);
+        m_panim->add("idle", idleDir,  5, 0.14f, true);
+        m_panim->add("walk",    walkDir,     7, 0.09f, true);
+        m_panim->add("attack",  attackDir,  5, 0.03f, false);
 
         // 非循环动画播完自动回站姿 —— 否则会永久卡在最后一帧，且 isPlaying("attack") 永远为真
         m_panim->setOnFinished("attack", [this]() { m_panim->play("standby"); });
@@ -174,7 +173,7 @@ int main()
         }
         else if (!anim->isPlaying("attack"))
         {
-            anim->playIfNot("standby");              // 攻击中不要被站姿打断
+            anim->playIfNot("idle");              // 攻击中不要被站姿打断
         }
 
         if (GetAsyncKeyState('J') & 0x0001) { anim->playIfNot("attack"); }
@@ -183,7 +182,7 @@ int main()
         {
             Effect* fx = gWorld.spawn<Effect>();
             fx->setLocalPosition(player->getWorldPosition() + Vec2{ 0.f, -60.f });
-            fx->playOnce("burst", kWalkDir, 8, 0.04f);   // 组件在 beginPlay 时创建，这里只登记
+            fx->playOnce("burst", walkDir, 8, 0.04f);   // 组件在 beginPlay 时创建，这里只登记
         }
 
         if (GetAsyncKeyState('V') & 0x0001)

@@ -25,8 +25,6 @@ namespace mini
 
     void renderAll(std::vector<RenderComponent*>& rCmps, const Camera& cam, int& drawn, int& culled)
     {
-        // 三键全序：layer -> order -> 注册序号。
-        // 原来第三键用指针地址，删了重建后顺序会变，表现为"同层物体谁在上面看运气"。
         std::sort(rCmps.begin(), rCmps.end(),
                   [](const RenderComponent* a, const RenderComponent* b)
                   {
@@ -47,7 +45,7 @@ namespace mini
         }
     }
 
-    bool RenderComponent::computeRect(const Camera& cma, DrawRect& outRect) const
+    bool RenderComponent::computeRect(const Camera& cma, DrawRect& outRect) const//计算矩形并判断是否在屏幕内需要绘制
     {
         const Vec2 wp = getWorldPosition() + m_offset;
         const Vec2 sp = cma.worldToScreen(wp);
@@ -63,7 +61,7 @@ namespace mini
 
         outRect.w = static_cast<int>(std::lround(fw));
         outRect.h = static_cast<int>(std::lround(fh));
-        outRect.x = static_cast<int>(std::lround(sp.x - fw * 0.5f));   // 锚点在图心
+        outRect.x = static_cast<int>(std::lround(sp.x - fw * 0.5f));   // 锚点默认在图心
         outRect.y = static_cast<int>(std::lround(sp.y - fh * 0.5f));
 
         return !(outRect.x + outRect.w <= 0 || outRect.x >= WIN_W ||

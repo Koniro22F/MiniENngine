@@ -9,7 +9,7 @@ namespace mini
     {
         public:
 
-        ~SceneComponent() {if(m_pParent){m_pParent->m_children.erase(this);m_pParent = nullptr;}}
+        ~SceneComponent() {if(m_pParent){m_pParent->m_children.erase(this);}}
 
         void setLocalPosition(const Vec2& p){m_localPos = p;}
         void setLocalRotation(float deg){m_localRot = deg;}

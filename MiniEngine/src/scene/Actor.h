@@ -14,20 +14,20 @@ namespace mini
         public:
         Actor():m_pRoot(nullptr),m_pParent(nullptr)
         {
-            m_pRoot = new SceneComponent;
+            m_pRoot = new SceneComponent();
             m_pRoot->setOwner(this);
             m_components.insert(m_pRoot);
         }
 
         ~Actor() override
         {
-            if (m_pParent) { m_pParent->m_children.erase(this); m_pParent = nullptr; }
+            if (m_pParent) { m_pParent->m_children.erase(this); }
             for(Actor* pAct:m_children)
             {
                 if(pAct)
                 {
                     pAct->m_pParent = nullptr;
-                    if (pAct->m_pRoot) pAct->m_pRoot->detatch(); 
+                    pAct->m_pRoot->detatch(); 
                 }
             }
             m_children.clear();
@@ -51,11 +51,9 @@ namespace mini
             }
         }
 
-        // 组件的 beginPlay：Actor 已经被 World 收进活跃集合时，再创建的组件立即 beginPlay，
-        // 避免出现"组件永远收不到 beginPlay"这种半成品 API。
         void beginPlay() override
         {
-            if (m_beganPlay) { return; }   // 幂等：重复调用不会重复创建组件
+            if (m_beganPlay) { return; }
             m_beganPlay = true;
             for (ActorComponent* c : m_components) { c->beginPlay(); }
         }
@@ -138,12 +136,10 @@ namespace mini
 
         void update(float dt) override
         {
-            // 用复用的快照缓冲遍历：组件在自己 update 里再 constructComponent 时，
-            // 会往 m_components（unordered_set）里插入并可能 rehash —— 直接遍历会崩。
             m_updateScratch.assign(m_components.begin(), m_components.end());
             for(ActorComponent* pcmp:m_updateScratch)
             {
-                if (pcmp->isPendingKill()) { continue; }   // 待删组件本帧不该再跑逻辑
+                if (pcmp->isPendingKill()) { continue; } 
                 pcmp->update(dt);
             }
             m_updateScratch.clear();

@@ -34,7 +34,6 @@ namespace mini
             m_ownImage = false;
         }
 
-        // 交给外部（Animator/ResourceManager）的图：不拥有、不 delete
         void setImage(IMAGE* pImg)
         {
             if (pImg == m_pImage) { return; }
@@ -43,8 +42,6 @@ namespace mini
             m_ownImage = false;
         }
 
-        // 水平翻转：不再靠"把 scale 设成负数"来糊弄（那样会丢缩放，且根本没真翻图）。
-        // 镜像图由 ResourceManager 按原图缓存，动画换帧也不会每帧重翻。
         void setFlipX(bool flip) { m_flipX = flip; }
         bool getFlipX() const { return m_flipX; }
 
@@ -80,7 +77,5 @@ namespace mini
         bool m_visible = true;
     };
 
-    // 注意：这里不能加 const。实现里要对 vector 原地排序，声明成 const& 会得到
-    // 一个"只有声明、没有定义"的重载 —— 编译能过，链接报 LNK2019。
     void renderAll(std::vector<RenderComponent*>& rCmps, const Camera& cam, int& drawn, int& culled);
 }
