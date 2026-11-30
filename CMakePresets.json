@@ -7,14 +7,30 @@
             "displayName": "Ninja",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/build-Ninja",
-            "cacheVariables": {"CMAKE_BUILD_TYPE":"Debug"}
+            "cacheVariables": {"CMAKE_BUILD_TYPE":"Debug"},
+            "environment": {"VSLANG": "1033"}
         },
         {
             "name": "vs2026",
             "displayName": "VS2026 x64",
             "generator": "Visual Studio 17 2022",
             "architecture": "x64",
-            "binaryDir": "${sourceDir}/build"
+            "binaryDir": "${sourceDir}/build",
+            "environment": {"VSLANG": "1033"}
+        }
+    ],
+    "buildPresets":
+    [
+        {
+            "name": "ninja-debug",
+            "configurePreset": "ninja",
+            "environment": {"VSLANG": "1033"}
+        },
+        {
+            "name": "vs2026-debug",
+            "configurePreset": "vs2026",
+            "configuration": "Debug",
+            "environment": {"VSLANG": "1033"}
         }
     ]
 }

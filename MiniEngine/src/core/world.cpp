@@ -44,8 +44,9 @@ namespace mini
 
         if (++acc % 60 == 0)   // 每 60 帧打一次统计
         {
-            std::printf("[render] drawn=%d culled=%d actors=%zu total=%zu\n",
-                        drawn, culled, m_actors.size(), gWorld.getCount());
+            std::printf("[render] drawn=%d culled=%d actors=%zu total=%zu cam=(%.1f,%.1f)\n",
+                        drawn, culled, m_actors.size(), gWorld.getCount(),
+                        m_camera.m_position.x, m_camera.m_position.y);
             std::fflush(stdout);
         }
 

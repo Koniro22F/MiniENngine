@@ -45,3 +45,16 @@ target_link_libraries(miniengine PUBLIC
     user32 gdi32 gdiplus msimg32 winmm imm32
     ole32 oleaut32 uuid shell32 advapi32 comdlg32 winspool)
 
+# ---------------------------------------------------------------------------
+# 头文件依赖（原因见根 CMakeLists.txt 顶部说明）：中文版 MSVC + Ninja 下
+# /showIncludes 的前缀对不上，头文件依赖表是空的，改 .h 不会触发重编译。
+# 项目很小，把 src 下所有头文件挂成每个 .cpp 的显式依赖即可。
+# ---------------------------------------------------------------------------
+file(GLOB_RECURSE MINIENGINE_HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h")
+get_target_property(MINIENGINE_SOURCES miniengine SOURCES)
+foreach(_src IN LISTS MINIENGINE_SOURCES)
+    if(_src MATCHES "\\.cpp$")
+        set_source_files_properties("${_src}" PROPERTIES OBJECT_DEPENDS "${MINIENGINE_HEADERS}")
+    endif()
+endforeach()
+

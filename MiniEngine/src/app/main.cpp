@@ -13,7 +13,7 @@
 #include "../scene/Animation.h"
 #include "../scene/Animator.h"
 #include "../scene/Effect.h"
-
+#include "../game/Character.h"
 using namespace mini;
 
 namespace
@@ -59,7 +59,7 @@ private:
     int      m_order;
 };
 
-class Player : public Actor
+class Player : public Character
 {
 public:
     explicit Player(int layer = 1, int order = 1) : m_layer(layer), m_order(order) {}
@@ -129,8 +129,6 @@ int main()
     float  fps = 0.f;
     bool   bFrontVisible = true;
 
-    // HUD 必须画在 cleardevice 之后、FlushBatchDraw 之前，
-    // 所以走 World 的覆盖层钩子，而不是在 render() 之后再 outtextxy（那样下一帧就被擦了）。
     gWorld.setOverlay([&]() { drawHud(fps, gWorld.getCount()); });
 
     while (true)
@@ -144,26 +142,26 @@ int main()
 
         gWorld.update(dt);
 
-        Animator* anim = player->getAnim();
-        if (!anim) { continue; }                     // spawn 后第一帧 beginPlay 还没跑
+        // Animator* anim = player->getAnim();
+        // if (!anim) { continue; }                     // spawn 后第一帧 beginPlay 还没跑
 
-        Vec2 dir{ 0.f, 0.f };
-        if (GetAsyncKeyState('A') & 0x8000) { dir.x -= 1.f; player->setFacingRight(false); }
-        if (GetAsyncKeyState('D') & 0x8000) { dir.x += 1.f; player->setFacingRight(true); }
-        if (GetAsyncKeyState('W') & 0x8000) { dir.y -= 1.f; }
-        if (GetAsyncKeyState('S') & 0x8000) { dir.y += 1.f; }
+        // Vec2 dir{ 0.f, 0.f };
+        // if (GetAsyncKeyState('A') & 0x8000) { dir.x -= 1.f; player->setFacingRight(false); }
+        // if (GetAsyncKeyState('D') & 0x8000) { dir.x += 1.f; player->setFacingRight(true); }
+        // if (GetAsyncKeyState('W') & 0x8000) { dir.y -= 1.f; }
+        // if (GetAsyncKeyState('S') & 0x8000) { dir.y += 1.f; }
 
-        if (dir.x != 0.f || dir.y != 0.f)
-        {
-            player->setLocalPosition(player->getLocalPosition() + dir.nomallized() * (300.f * dt));
-            anim->playIfNot("walk");
-        }
-        else if (!anim->isPlaying("attack"))
-        {
-            anim->playIfNot("idle");              // 攻击中不要被站姿打断
-        }
+        // if (dir.x != 0.f || dir.y != 0.f)
+        // {
+        //     player->setLocalPosition(player->getLocalPosition() + dir.nomallized() * (300.f * dt));
+        //     anim->playIfNot("walk");
+        // }
+        // else if (!anim->isPlaying("attack"))
+        // {
+        //     anim->playIfNot("idle");              // 攻击中不要被站姿打断
+        // }
 
-        if (GetAsyncKeyState('J') & 0x0001) { anim->playIfNot("attack"); }
+        // if (GetAsyncKeyState('J') & 0x0001) { anim->playIfNot("attack"); }
 
         gWorld.getCamera().setPosition(player->getWorldPosition());
         gWorld.render();
