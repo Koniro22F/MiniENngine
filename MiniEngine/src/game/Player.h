@@ -21,6 +21,7 @@ class Player : public Mover
     {
         Mover::update(dt);
         updateAnimState();
+        m_pRender->setFlipX(!m_facingRight);
 
     }
     protected:
@@ -70,7 +71,7 @@ class Player : public Mover
         setLocalScale({0.5f,0.5f});
 
         m_pAnim->add("idle", L"asset/Animations/Player/Idle",  6, 0.08f, true);
-        m_pAnim->add("run",  L"asset/Animations/Player/Leave", 5, 0.07f, true);
+        m_pAnim->add("run",  L"asset/Animations/Player/Walk", 5, 0.07f, true);
         m_pAnim->add("jump", L"asset/Animations/Player/Jump",  6, 0.06f, false);
         m_pAnim->add("fall", L"asset/Animations/Player/Fall",  5, 0.08f, true);
         m_pAnim->add("dash", L"asset/Animations/Player/Dash",  9, 0.03f, false);
@@ -84,7 +85,7 @@ class Player : public Mover
         switch (m_moveState)
         {
             case MoveState::Ground:
-                pState =(getVelocity().x>10.f)?"run":"idle";
+                pState =(abs(getVelocity().x)>10.f)?"run":"idle";
                 break;
             case MoveState::Dashing:
                 pState = "dash";

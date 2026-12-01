@@ -13,7 +13,7 @@
 #include "../scene/Animation.h"
 #include "../scene/Animator.h"
 #include "../scene/Effect.h"
-#include "../game/Character.h"
+#include "../game/Player.h"
 using namespace mini;
 
 namespace

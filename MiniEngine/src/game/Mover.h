@@ -26,6 +26,7 @@ class Mover : public Actor
     FInputState m_inputState = {};
     bool m_onGround = false;
     MoveState m_moveState = MoveState::Ground;
+    bool m_facingRight = true;
 
     void dashInit(float dashtime_,float dashSpeed_)
     {
@@ -63,7 +64,7 @@ class Mover : public Actor
 
     void jumpCut()
     {
-        m_velocity.y *= jumpCutNum;
+        if (m_velocity.y < 0.f){m_velocity.y *= jumpCutNum;}
     }
 
     Vec2 velocity() const { return m_velocity; }
@@ -96,7 +97,7 @@ class Mover : public Actor
         }
         else
         {
-            m_velocity.x = moveToward(m_velocity.x,levelSpeed(),levelAccel*dt);
+            m_velocity.x = moveToward(m_velocity.x,(m_moveState == MoveState::Air)?m_velocity.x:levelSpeed(),levelAccel * dt);
             m_velocity.y += gravity*dt;
         }
 
@@ -134,24 +135,24 @@ class Mover : public Actor
 
     //dash
     float m_dashTimer = 0.f;
-    float m_dashtime  = 0.08f;
-    float m_dashSpeed = 1800.f;
+    float m_dashtime  = 0.2f;
+    float m_dashSpeed = 1600.f;
     float m_dashAccel = m_dashSpeed/m_dashtime;
 
     //walk
-    float m_walkSpeed = 400.f;
-    float m_runSpeed  = 700.f;
+    float m_walkSpeed = 300.f;
+    float m_runSpeed  = 500.f;
     
     //jump
-    float m_jumpSpeed = 900.f;
+    float m_jumpSpeed = 1000.f;
 
-    bool m_facingRight = true;
+    
 
     Vec2 m_velocity = {};
 
-    static constexpr float gravity   = 2400.f;
-    static constexpr float levelAccel  = 4000.f;
-    static constexpr float jumpCutNum  = 0.3f;
+    static constexpr float gravity   = 2700.f;
+    static constexpr float levelAccel  = 4200.f;
+    static constexpr float jumpCutNum  = 0.4f;
 
     
 };
