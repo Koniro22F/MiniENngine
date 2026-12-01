@@ -59,49 +59,6 @@ private:
     int      m_order;
 };
 
-class Player : public Character
-{
-public:
-    explicit Player(int layer = 1, int order = 1) : m_layer(layer), m_order(order) {}
-
-    void beginPlay() override
-    {
-        Actor::beginPlay();
-
-        m_prender = constructComponent<RenderComponent>();
-        m_prender->attachTo(getRoot());
-        m_prender->setLayer(m_layer);
-        m_prender->setOrder(m_order);
-
-        m_panim = constructComponent<Animator>();
-        m_panim->setUpAttachment(m_prender);
-
-        m_panim->add("idle",idleDir,  6, 0.1f, true);
-        m_panim->add("walk",walkDir,     8, 0.1f, true);
-        m_panim->add("attack",attackDir,  5, 0.1f, false);
-
-        m_panim->setOnFinished("attack", [this]() { m_panim->play("idle"); });
-
-        m_panim->play("idle");
-        getRoot()->setLocalScale(Vec2{ 0.5f, 0.5f });
-    }
-
-    void setFacingRight(bool right)
-    {
-        if (!m_prender) { return; }
-        m_prender->setFlipX(!right);          // 用镜像，而不是把 scale 设成负数
-    }
-
-    Animator* getAnim() const { return m_panim; }
-    RenderComponent* getRender() const { return m_prender; }
-
-private:
-    int m_layer;
-    int m_order;
-    RenderComponent* m_prender = nullptr;
-    Animator*        m_panim = nullptr;
-};
-
 int main()
 {
     ::initgraph(WIN_W, WIN_H);
@@ -120,7 +77,7 @@ int main()
     front->setLocalPosition(Vec2{ 220.f, 100.f });
 
 
-    Player* player = gWorld.spawn<Player>(5, 0);
+    Player* player = gWorld.spawn<Player>();
     player->setLocalPosition(Vec2{ 0.f, 240.f });
 
     double last = mini::now();

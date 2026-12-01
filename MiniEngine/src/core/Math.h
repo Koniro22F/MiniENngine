@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cmath>
+#include <math.h>
 #include <algorithm>
 
 namespace  mini
@@ -79,3 +79,4 @@ namespace  mini
         }
     };
 }
+
